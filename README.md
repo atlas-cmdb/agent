@@ -31,7 +31,7 @@ Download a binary from [Releases](https://github.com/atlas-cmdb/agent/releases),
    atlas-agent register --url https://atlas.example.com --token atlasr_… --tags dc1,mgmt
    ```
 
-   This writes the keys and the agent id to `/var/lib/atlas-agent` (or `--state DIR`), readable only by this user.
+   This writes the keys and the agent id to `/var/lib/atlas-agent` (or `--state DIR`), readable only by this user. In containers (an init step that runs on every start, e.g. the Atlas Helm chart) add `--if-unregistered`: it does nothing once the state holds an agent, so the one-time token is used only once.
 
 3. Write the policy to `/etc/atlas-agent/atlas-agent.toml` (or `--config FILE`), starting from [`atlas-agent.example.toml`](atlas-agent.example.toml). Check it:
 

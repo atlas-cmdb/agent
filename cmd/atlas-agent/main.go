@@ -88,7 +88,14 @@ func register(args []string) error {
 	name := flags.String("name", hostname, "agent name shown in Atlas")
 	state := flags.String("state", defaultState(), "state directory")
 	allowHTTP := flags.Bool("allow-http", false, "allow an http:// Atlas URL (development only)")
+	ifUnregistered := flags.Bool("if-unregistered", false, "do nothing when the state already holds an agent (container init steps)")
 	_ = flags.Parse(args)
+	if *ifUnregistered {
+		if existing, err := client.LoadIdentity(*state); err == nil {
+			fmt.Printf("already registered as %s (%s)\n", existing.Name, existing.AgentID)
+			return nil
+		}
+	}
 	if *url == "" || *token == "" {
 		return fmt.Errorf("--url and --token are required")
 	}
