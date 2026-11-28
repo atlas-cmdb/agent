@@ -8,9 +8,12 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -ldflags "-s -w -X main.Version=${VERSION}" -o /out/atlas-agent ./cmd/atlas-agent
+# state directory owned by the nonroot user, so a fresh volume is writable for `register`
+RUN mkdir -p /out/state
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/atlas-agent /usr/local/bin/atlas-agent
+COPY --from=build --chown=65532:65532 /out/state /var/lib/atlas-agent
 ENV ATLAS_AGENT_STATE=/var/lib/atlas-agent ATLAS_AGENT_CONFIG=/etc/atlas-agent/atlas-agent.toml
 VOLUME ["/var/lib/atlas-agent"]
 ENTRYPOINT ["/usr/local/bin/atlas-agent"]

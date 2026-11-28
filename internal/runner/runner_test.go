@@ -257,6 +257,11 @@ func TestRunsJobWithSealedCredential(t *testing.T) {
 	if len(seqs) < 3 {
 		t.Fatalf("1201 results should be split into chunks, got %d", len(seqs))
 	}
+	for _, chunk := range fake.chunks["j1"] {
+		if len(chunk.Results) > flushResults {
+			t.Fatalf("chunk of %d results", len(chunk.Results))
+		}
+	}
 	if report.Actions["test.echo"] != 1 || report.Actions["net.ping"] != 0 || report.Version != "test" {
 		t.Fatalf("report %+v", report)
 	}

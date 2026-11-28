@@ -19,7 +19,8 @@ import (
 // checked); redirects are not followed but returned, so a redirect cannot leave the policy.
 
 const (
-	maxResponseBytes = 5 << 20
+	// one result must fit in an upload chunk (1 MB at Atlas), base64 included
+	maxResponseBytes = 512 << 10
 	maxRequestBytes  = 1 << 20
 )
 

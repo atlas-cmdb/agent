@@ -183,13 +183,16 @@ func (r *Runner) credential(job client.Job) (string, map[string]any, error) {
 	return job.Credential.Kind, value, nil
 }
 
-// stream batches results and log lines into chunks and keeps the lease alive.
+// stream batches results and log lines into chunks and keeps the lease alive. A chunk holds at
+// most flushResults results and about flushBytes of them, well inside Atlas' 1 MB chunk limit.
 type stream struct {
 	mu       sync.Mutex
 	results  []any
+	sizes    []int
 	log      []string
 	bytes    int
 	seq      int
+	sending  sync.Mutex
 	cancel   context.CancelFunc
 	runner   *Runner
 	jobID    string
@@ -200,6 +203,7 @@ func (s *stream) emit(result any) {
 	data, _ := json.Marshal(result)
 	s.mu.Lock()
 	s.results = append(s.results, result)
+	s.sizes = append(s.sizes, len(data))
 	s.bytes += len(data)
 	full := len(s.results) >= flushResults || s.bytes >= flushBytes
 	s.mu.Unlock()
@@ -217,12 +221,34 @@ func (s *stream) logf(format string, args ...any) {
 	s.mu.Unlock()
 }
 
+// flush sends everything buffered so far, split into chunks of bounded size, in order.
 func (s *stream) flush(ctx context.Context) error {
+	s.sending.Lock()
+	defer s.sending.Unlock()
 	s.mu.Lock()
-	chunk := client.Chunk{Seq: s.seq, Results: s.results, Log: s.log}
-	s.results, s.log, s.bytes = nil, nil, 0
-	s.seq++
+	results, sizes, log := s.results, s.sizes, s.log
+	s.results, s.sizes, s.log, s.bytes = nil, nil, nil, 0
 	s.mu.Unlock()
+	for first := true; first || len(results) > 0; first = false {
+		n, size := 0, 0
+		for n < len(results) && n < flushResults && (n == 0 || size+sizes[n] <= flushBytes) {
+			size += sizes[n]
+			n++
+		}
+		chunk := client.Chunk{Seq: s.seq, Results: results[:n]}
+		if first {
+			chunk.Log = log
+		}
+		results, sizes = results[n:], sizes[n:]
+		s.seq++
+		if err := s.send(ctx, chunk); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *stream) send(ctx context.Context, chunk client.Chunk) error {
 	var err error
 	for attempt := 0; attempt < 3; attempt++ {
 		var cancel bool

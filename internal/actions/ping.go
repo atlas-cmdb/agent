@@ -148,6 +148,9 @@ func icmpPing(ctx context.Context, addr netip.Addr, seq int, timeout time.Durati
 		return 0, err
 	}
 	defer conn.Close()
+	// a cancelled job must not wait for the packet's timeout: closing the socket ends the read
+	stop := context.AfterFunc(ctx, func() { conn.Close() })
+	defer stop()
 	id := os.Getpid() & 0xffff
 	var kind icmp.Type = ipv4.ICMPTypeEcho
 	proto := 1
