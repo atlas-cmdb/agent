@@ -201,6 +201,29 @@ func TestHTTPRequest(t *testing.T) {
 	}
 }
 
+func TestHTTPRequestHeaderCredential(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("x-seen", r.Header.Get("Authorization"))
+	}))
+	defer server.Close()
+	r := &recorder{}
+	env := r.env(t, local, "header", map[string]any{"name": "Authorization", "value": "Token token=abc"})
+	if _, err := run(t, "http.request", `{"url":"`+server.URL+`/api/v1/tickets"}`, env); err != nil {
+		t.Fatal(err)
+	}
+	if seen := r.results[0]["headers"].(map[string]any)["x-seen"]; seen != "Token token=abc" {
+		t.Fatalf("header credential not applied: %v", seen)
+	}
+	for _, bad := range []map[string]any{{"name": "Host", "value": "x"}, {"name": "X-A", "value": "a\r\nb: c"}} {
+		if _, err := run(t, "http.request", `{"url":"`+server.URL+`"}`, r.env(t, local, "header", bad)); err == nil {
+			t.Fatalf("invalid header credential %v accepted", bad)
+		}
+	}
+	if _, err := run(t, "http.request", `{"url":"`+server.URL+`"}`, r.env(t, local, "snmp-community", map[string]any{"community": "public"})); err == nil {
+		t.Fatal("an snmp credential must not be ignored by http.request")
+	}
+}
+
 func TestRedfish(t *testing.T) {
 	bmc := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if user, pass, _ := r.BasicAuth(); user != "root" || pass != "calvin" {

@@ -18,7 +18,7 @@ type Env struct {
 	Policy *policy.Policy
 	// Credential is the opened credential value (sealed by Atlas or from the local config).
 	Credential map[string]any
-	// CredentialKind is basic | bearer | snmp-community | snmp-v3 (empty without one).
+	// CredentialKind is basic | bearer | header | snmp-community | snmp-v3 (empty without one).
 	CredentialKind string
 	Emit           func(result any)
 	Log            func(format string, args ...any)

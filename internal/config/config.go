@@ -23,6 +23,7 @@ type Config struct {
 var kinds = map[string][]string{
 	"basic":          {"username", "password"},
 	"bearer":         {"token"},
+	"header":         {"name", "value"},
 	"snmp-community": {"community"},
 	"snmp-v3":        {"user"},
 }
@@ -47,7 +48,7 @@ func Load(path string) (*Config, error) {
 		kind, _ := credential["kind"].(string)
 		required, ok := kinds[kind]
 		if !ok {
-			return nil, fmt.Errorf("credential %q: kind must be basic, bearer, snmp-community or snmp-v3", name)
+			return nil, fmt.Errorf("credential %q: kind must be basic, bearer, header, snmp-community or snmp-v3", name)
 		}
 		for _, field := range required {
 			if value, _ := credential[field].(string); value == "" {

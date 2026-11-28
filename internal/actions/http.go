@@ -25,7 +25,8 @@ const (
 )
 
 func init() {
-	register(Action{Name: "http.request", Version: 1, Run: runHTTP})
+	// v2: header credentials
+	register(Action{Name: "http.request", Version: 2, Run: runHTTP})
 	register(Action{Name: "redfish.get", Version: 1, Run: runRedfish})
 }
 
@@ -44,13 +45,25 @@ func httpClient(env *Env, timeout time.Duration) *http.Client {
 	}
 }
 
-func authorize(request *http.Request, env *Env) {
+// authorize applies the job's credential. A kind this action cannot apply is an error, so a
+// request never goes out without the authentication the job asked for.
+func authorize(request *http.Request, env *Env) error {
 	switch env.CredentialKind {
+	case "":
 	case "basic":
 		request.SetBasicAuth(credentialString(env, "username"), credentialString(env, "password"))
 	case "bearer":
 		request.Header.Set("Authorization", "Bearer "+credentialString(env, "token"))
+	case "header":
+		name, value := credentialString(env, "name"), credentialString(env, "value")
+		if name == "" || forbiddenHeaders[strings.ToLower(name)] || strings.ContainsAny(value, "\r\n\x00") {
+			return errors.New("the header credential is invalid")
+		}
+		request.Header.Set(name, value)
+	default:
+		return fmt.Errorf("a %s credential cannot be used here", env.CredentialKind)
 	}
+	return nil
 }
 
 func readLimited(body io.Reader) ([]byte, bool, error) {
@@ -105,7 +118,9 @@ func runHTTP(ctx context.Context, raw json.RawMessage, env *Env) (map[string]any
 		request.Header.Set(name, value)
 	}
 	request.Header.Set("User-Agent", "atlas-agent")
-	authorize(request, env)
+	if err := authorize(request, env); err != nil {
+		return nil, err
+	}
 	response, err := httpClient(env, time.Duration(clamp(params.TimeoutMs, 100, 60000, 10000))*time.Millisecond).Do(request)
 	if err != nil {
 		return nil, err
@@ -171,7 +186,9 @@ func runRedfish(ctx context.Context, raw json.RawMessage, env *Env) (map[string]
 		}
 		request.Header.Set("Accept", "application/json")
 		request.Header.Set("OData-Version", "4.0")
-		authorize(request, env)
+		if err := authorize(request, env); err != nil {
+			return nil, err
+		}
 		response, err := client.Do(request)
 		if err != nil {
 			return nil, err

@@ -17,7 +17,7 @@ The Atlas agent runs network actions for [Atlas CMDB](https://github.com/atlas-c
 | `dns.lookup`    | A, AAAA, CNAME, MX, TXT, PTR                        | none                           |
 | `snmp.get`      | SNMP GET of up to 64 OIDs                           | `snmp-community` or `snmp-v3`  |
 | `snmp.walk`     | SNMP walk below an OID (row limit)                  | `snmp-community` or `snmp-v3`  |
-| `http.request`  | One HTTP(S) request; redirects returned, not followed | optional `basic` or `bearer` |
+| `http.request`  | One HTTP(S) request; redirects returned, not followed | optional `basic`, `bearer` or `header` (a header name and value, e.g. `Authorization: Token token=…`) |
 | `redfish.get`   | Redfish resources, optionally with their members    | `basic`                        |
 
 ## Install
