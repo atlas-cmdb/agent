@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/atlas-cmdb/agent/schemas/snmp.walk.v1.json",
+  "title": "snmp.walk v1 parameters",
+  "x-atlas-credentials": [
+    "snmp-community",
+    "snmp-v3"
+  ],
+  "x-atlas-credential-required": true,
+  "type": "object",
+  "properties": {
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9.:_-]+$"
+    },
+    "port": {
+      "default": 161,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "root_oid": {
+      "type": "string",
+      "pattern": "^\\.?\\d+(\\.\\d+)*$"
+    },
+    "max_rows": {
+      "default": 1000,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "timeout_ms": {
+      "default": 1000,
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 30000
+    }
+  },
+  "required": [
+    "target",
+    "root_oid"
+  ]
+}

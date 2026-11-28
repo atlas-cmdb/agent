@@ -1,0 +1,23 @@
+# Register once:
+#   docker compose run --rm agent register --url https://atlas.example.com --token atlasr_… --tags dc1
+# then start it:
+#   docker compose up -d
+services:
+  agent:
+    image: ghcr.io/atlas-cmdb/agent:latest
+    restart: unless-stopped
+    # host networking lets net.arp_table read the host's neighbour table and pings leave from
+    # the host's own addresses; bridge networking works for everything else
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    sysctls:
+      # allow unprivileged ICMP for the nonroot user (uid/gid 65532); not needed with host
+      # networking when the host already sets it
+      net.ipv4.ping_group_range: "0 2147483647"
+    volumes:
+      - agent-state:/var/lib/atlas-agent
+      - ./atlas-agent.toml:/etc/atlas-agent/atlas-agent.toml:ro
+volumes:
+  agent-state:

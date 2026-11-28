@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/atlas-cmdb/agent/schemas/dns.lookup.v1.json",
+  "title": "dns.lookup v1 parameters",
+  "x-atlas-credentials": [],
+  "x-atlas-credential-required": false,
+  "type": "object",
+  "properties": {
+    "names": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "pattern": "^[A-Za-z0-9.:_-]+$"
+      }
+    },
+    "type": {
+      "default": "A",
+      "type": "string",
+      "enum": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "MX",
+        "TXT",
+        "PTR"
+      ]
+    }
+  },
+  "required": [
+    "names"
+  ]
+}

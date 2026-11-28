@@ -1,0 +1,32 @@
+# atlas-agent policy: what this agent may do, whatever Atlas asks. Without this file (or with
+# an empty [policy]) the agent runs nothing. Check the result with `atlas-agent policy check`.
+
+[policy]
+# Actions this agent offers: net.ping, net.tcp_probe, net.arp_table, dns.lookup, snmp.get,
+# snmp.walk, http.request, redfish.get
+actions = ["net.ping", "net.tcp_probe", "dns.lookup", "redfish.get"]
+
+# Every target address, after DNS resolution and before each connection, must be inside an
+# allowed network and outside every denied one.
+allow_cidrs = ["10.20.0.0/16"]
+deny_cidrs = ["10.20.99.0/24"]
+
+# Jobs run at the same time, and addresses one job may expand to (a /22 is 1022 hosts).
+max_concurrency = 4
+max_hosts_per_job = 1024
+
+# Verify TLS certificates for http.request and redfish.get (BMCs often have self-signed ones).
+verify_tls = false
+
+# Local credentials: referenced from Atlas as "local:<name>", never sent to Atlas.
+# Kinds: basic (username, password), bearer (token), snmp-community (community),
+# snmp-v3 (user, auth_proto, auth_pass, priv_proto, priv_pass).
+#
+# [credentials.bmc-dc1]
+# kind = "basic"
+# username = "root"
+# password = "…"
+#
+# [credentials.switches]
+# kind = "snmp-community"
+# community = "…"

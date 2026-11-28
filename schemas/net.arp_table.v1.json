@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/atlas-cmdb/agent/schemas/net.arp_table.v1.json",
+  "title": "net.arp_table v1 parameters",
+  "x-atlas-credentials": [],
+  "x-atlas-credential-required": false,
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}
