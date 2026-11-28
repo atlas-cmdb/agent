@@ -53,7 +53,7 @@ Download a binary from [Releases](https://github.com/atlas-cmdb/agent/releases),
 
 ## Protocol
 
-All endpoints are under `/agent/v1` on the Atlas URL. Every request carries `Authorization: AtlasAgent <JWT>`, signed with the agent's ed25519 key (EdDSA). The JWT is valid for at most 60 seconds and is bound to its request:
+All endpoints are under `/api/v1/agents` on the Atlas URL (agent 1.0 called `/agent/v1`, which Atlas no longer serves). Every request carries `Authorization: AtlasAgent <JWT>`, signed with the agent's ed25519 key (EdDSA). The JWT is valid for at most 60 seconds and is bound to its request:
 
 - `iss` is the agent id; `aud` is `atlas-agent`.
 - `htm` and `htu` are the method and path.
@@ -67,7 +67,7 @@ All endpoints are under `/agent/v1` on the Atlas URL. Every request carries `Aut
 | `POST jobs/:id/complete` | `{ status: succeeded \| failed, summary, error }`                                                                         |
 | `GET events`             | Server-sent events: `job` (claim now) and `cancel` (stop job)                                                             |
 
-Sealed credential format, implemented identically in Atlas (`src/lib/server/agents/seal.ts`) and here (`internal/seal`), with a shared test vector:
+Sealed credential format, implemented identically in Atlas (`src/lib/server/services/agents.service/seal.ts`) and here (`internal/seal`), with a shared test vector:
 
 ```
 key    = HKDF-SHA256(X25519(eph, agent), salt = eph.public ‖ agent.public, info = "atlas-agent-credential-v1")
@@ -82,7 +82,7 @@ go run ./cmd/atlas-agent register --allow-http --url http://localhost:5173 --tok
 go run ./cmd/atlas-agent run --allow-http --state ./state --config ./atlas-agent.toml --debug
 ```
 
-The schemas are generated from Atlas' catalog (`src/lib/server/agents/catalog.ts`). `TestSchemasMatchCatalog` keeps them in step with the actions here.
+The schemas are generated from Atlas' catalog (`src/lib/server/services/agents.service/catalog.ts`). `TestSchemasMatchCatalog` keeps them in step with the actions here.
 
 ## License
 

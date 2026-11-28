@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Shared with Atlas (src/lib/server/agents/seal.test.ts): both implementations must agree.
+// Shared with Atlas (src/lib/server/services/agents.service/seal.test.ts): both implementations must agree.
 var vector = struct {
 	agentPrivate, ephemeralPrivate, nonce []byte
 	plaintext, agentPublic, sealed        string

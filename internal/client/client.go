@@ -148,7 +148,7 @@ func Register(ctx context.Context, base *url.URL, token, name string, tags []str
 		"version":        version,
 		"platform":       platform,
 	})
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, base.String()+"/agent/v1/register", bytes.NewReader(payload))
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, base.String()+"/api/v1/agents/register", bytes.NewReader(payload))
 	if err != nil {
 		return err
 	}
@@ -201,7 +201,7 @@ func (c *Client) Claim(ctx context.Context, report Report) ([]Job, error) {
 	var result struct {
 		Jobs []Job `json:"jobs"`
 	}
-	err := c.do(ctx, http.MethodPost, "/agent/v1/jobs/claim", report, &result)
+	err := c.do(ctx, http.MethodPost, "/api/v1/agents/jobs/claim", report, &result)
 	return result.Jobs, err
 }
 
@@ -216,7 +216,7 @@ func (c *Client) SendChunk(ctx context.Context, jobID string, chunk Chunk) (canc
 	var result struct {
 		Cancel bool `json:"cancel"`
 	}
-	err = c.do(ctx, http.MethodPost, "/agent/v1/jobs/"+url.PathEscape(jobID)+"/chunks", chunk, &result)
+	err = c.do(ctx, http.MethodPost, "/api/v1/agents/jobs/"+url.PathEscape(jobID)+"/chunks", chunk, &result)
 	return result.Cancel, err
 }
 
@@ -228,7 +228,7 @@ func (c *Client) Complete(ctx context.Context, jobID, status string, summary map
 	if failure != "" {
 		payload["error"] = failure
 	}
-	return c.do(ctx, http.MethodPost, "/agent/v1/jobs/"+url.PathEscape(jobID)+"/complete", payload, nil)
+	return c.do(ctx, http.MethodPost, "/api/v1/agents/jobs/"+url.PathEscape(jobID)+"/complete", payload, nil)
 }
 
 // Event from the server-sent event stream.
@@ -239,12 +239,12 @@ type Event struct {
 
 // Events streams nudges until the context ends or the stream drops (the caller reconnects).
 func (c *Client) Events(ctx context.Context, handle func(Event)) error {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint("/agent/v1/events"), nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint("/api/v1/agents/events"), nil)
 	if err != nil {
 		return err
 	}
 	request.Header.Set("accept", "text/event-stream")
-	request.Header.Set("authorization", "AtlasAgent "+c.Token(http.MethodGet, c.base.Path+"/agent/v1/events", nil))
+	request.Header.Set("authorization", "AtlasAgent "+c.Token(http.MethodGet, c.base.Path+"/api/v1/agents/events", nil))
 	response, err := c.stream.Do(request)
 	if err != nil {
 		return err

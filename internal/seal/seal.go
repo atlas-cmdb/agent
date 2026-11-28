@@ -5,7 +5,7 @@
 //	key    = HKDF-SHA256(shared, salt = eph.public ‖ agent.public, info = "atlas-agent-credential-v1", 32)
 //	sealed = "v1." b64(eph.public) "." b64(nonce) "." b64(AES-256-GCM(key, nonce, plaintext) ‖ tag)
 //
-// Atlas implements the same in src/lib/server/agents/seal.ts; both test the same vector.
+// Atlas implements the same in src/lib/server/services/agents.service/seal.ts; both test the same vector.
 package seal
 
 import (

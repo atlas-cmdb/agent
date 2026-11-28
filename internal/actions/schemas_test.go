@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// The schemas are generated from Atlas' catalog (src/lib/server/agents/catalog.ts); the agent
+// The schemas are generated from Atlas' catalog (src/lib/server/services/agents.service/catalog.ts); the agent
 // must implement exactly those actions and versions.
 func TestSchemasMatchCatalog(t *testing.T) {
 	files, _ := filepath.Glob("../../schemas/*.json")

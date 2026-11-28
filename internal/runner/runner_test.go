@@ -97,7 +97,7 @@ func (f *fakeAtlas) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	path := r.URL.Path
 	switch {
-	case path == "/agent/v1/events":
+	case path == "/api/v1/agents/events":
 		w.Header().Set("content-type", "text/event-stream")
 		w.(http.Flusher).Flush()
 		for {
@@ -109,7 +109,7 @@ func (f *fakeAtlas) serve(w http.ResponseWriter, r *http.Request) {
 				w.(http.Flusher).Flush()
 			}
 		}
-	case path == "/agent/v1/jobs/claim":
+	case path == "/api/v1/agents/jobs/claim":
 		var report client.Report
 		_ = json.Unmarshal(body, &report)
 		f.mu.Lock()
@@ -125,7 +125,7 @@ func (f *fakeAtlas) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"jobs": jobs})
 	case strings.HasSuffix(path, "/chunks"):
-		id := strings.Split(path, "/")[4]
+		id := strings.Split(path, "/")[5] // /api/v1/agents/jobs/<id>/…
 		var chunk client.Chunk
 		_ = json.Unmarshal(body, &chunk)
 		f.mu.Lock()
@@ -134,7 +134,7 @@ func (f *fakeAtlas) serve(w http.ResponseWriter, r *http.Request) {
 		f.mu.Unlock()
 		_ = json.NewEncoder(w).Encode(map[string]any{"cancel": cancel})
 	case strings.HasSuffix(path, "/complete"):
-		id := strings.Split(path, "/")[4]
+		id := strings.Split(path, "/")[5] // /api/v1/agents/jobs/<id>/…
 		var result map[string]any
 		_ = json.Unmarshal(body, &result)
 		f.mu.Lock()
